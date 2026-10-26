@@ -117,11 +117,15 @@ const AdminService = {
     return { data: res.data?.items ?? [], pagination: res.data?.pagination };
   },
 
+  async getPendingApprovals(): Promise<PendingRegistration[]> {
+    const res = await adminApiClient.get<{ items: PendingRegistration[]; count: number }>('/admin/users/pending-approvals');
+    return res.data?.items ?? [];
+  },
+
   async getPendingCount(): Promise<number> {
     try {
-      const res = await adminApiClient.get<{ pagination?: { total?: number }; items?: unknown[] }>('/admin/users?doc_status=approved&page=1&per_page=100');
-      const items = (res.data?.items ?? []) as Array<{ status?: string }>;
-      return items.filter(u => u.status !== 'approved').length;
+      const res = await adminApiClient.get<{ count: number }>('/admin/users/pending-approvals');
+      return res.data?.count ?? 0;
     } catch {
       return 0;
     }

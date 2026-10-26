@@ -139,10 +139,8 @@ export default function ApprovalsPage() {
     setLoading(true);
     setError("");
     try {
-      // Show users whose docs are approved but account not yet approved by admin
-      const res = await AdminService.getUsers({ doc_status: "approved" } as Parameters<typeof AdminService.getUsers>[0]);
-      const all = (res.data as unknown as PendingRegistration[]) ?? [];
-      setApprovals(all.filter(u => u.status !== "approved"));
+      const all = await AdminService.getPendingApprovals();
+      setApprovals(all);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to load approvals");
     } finally {
