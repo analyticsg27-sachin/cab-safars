@@ -225,14 +225,43 @@ export default function VendorPostPage() {
 
             <div>
               <label className="text-sm text-[#8B949E] mb-2 block">{t('trip_time_lbl')}</label>
-              <div className="relative">
-                <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <Clock size={16} color="#8B949E" />
+              <div className="flex gap-1">
+                <div className="relative flex-1">
+                  <div className="absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none">
+                    <Clock size={14} color="#8B949E" />
+                  </div>
+                  <select
+                    value={form.tripTime ? form.tripTime.split(':')[0] : ''}
+                    onChange={e => {
+                      const h = e.target.value;
+                      const m = form.tripTime ? form.tripTime.split(':')[1] || '00' : '00';
+                      setField('tripTime', h ? `${h}:${m}` : '');
+                    }}
+                    className="w-full pl-7 pr-1 py-3 rounded-xl text-sm outline-none text-[#F0F6FC] appearance-none"
+                    style={{ background: '#21262D', border: '1px solid #30363D' }}
+                  >
+                    <option value="">HH</option>
+                    {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
+                      <option key={h} value={h}>{h}</option>
+                    ))}
+                  </select>
                 </div>
-                <input type="time" value={form.tripTime}
-                  onChange={e => setField('tripTime', e.target.value)}
-                  className="w-full pl-10 pr-3 py-3 rounded-xl text-sm outline-none text-[#F0F6FC]"
-                  style={{ background: '#21262D', border: '1px solid #30363D' }} />
+                <div className="relative flex-1">
+                  <select
+                    value={form.tripTime ? form.tripTime.split(':')[1] || '00' : ''}
+                    onChange={e => {
+                      const h = form.tripTime ? form.tripTime.split(':')[0] : '';
+                      setField('tripTime', h ? `${h}:${e.target.value}` : '');
+                    }}
+                    className="w-full px-2 py-3 rounded-xl text-sm outline-none text-[#F0F6FC] appearance-none"
+                    style={{ background: '#21262D', border: '1px solid #30363D' }}
+                  >
+                    <option value="">MM</option>
+                    {['00','05','10','15','20','25','30','35','40','45','50','55'].map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
           </div>
