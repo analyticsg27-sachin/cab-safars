@@ -22,6 +22,12 @@ export interface AuthUser {
   created_at: string;
 }
 
+export function toAppStatus(s: AuthUser['status'] | 'active'): 'pending' | 'active' | 'rejected' {
+  if (s === 'approved' || s === 'active') return 'active';
+  if (s === 'pending') return 'pending';
+  return 'rejected';
+}
+
 export interface LoginResponse {
   access_token: string;
   refresh_token: string;

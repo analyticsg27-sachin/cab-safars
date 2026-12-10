@@ -12,6 +12,7 @@ import TripsService from '@/lib/services/trips.service';
 import LocationAutocomplete, { type LocationValue } from '@/components/app/LocationAutocomplete';
 import AppShell from '@/components/app/AppShell';
 import AppHeader from '@/components/app/AppHeader';
+import { DateSelect, TimeSelect } from '@/components/app/SafePickers';
 import { isFullyActive, LockedFeature } from '@/components/app/AccountStatusBanner';
 import { useTranslation } from '@/lib/useTranslation';
 
@@ -211,58 +212,14 @@ export default function VendorPostPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-sm text-[#8B949E] mb-2 block">{t('trip_date_lbl')} *</label>
-              <div className="relative">
-                <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <Calendar size={16} color="#8B949E" />
-                </div>
-                <input type="date" min={todayISO()} value={form.tripDate}
-                  onChange={e => setField('tripDate', e.target.value)}
-                  className="w-full pl-10 pr-3 py-3 rounded-xl text-sm outline-none text-[#F0F6FC]"
-                  style={{ background: '#21262D', border: errors.tripDate ? '1px solid #EF4444' : '1px solid #30363D' }} />
-              </div>
+              <DateSelect value={form.tripDate} error={!!errors.tripDate}
+                onChange={v => setField('tripDate', v)} />
               {errors.tripDate && <FieldError msg={errors.tripDate} />}
             </div>
 
             <div>
               <label className="text-sm text-[#8B949E] mb-2 block">{t('trip_time_lbl')}</label>
-              <div className="flex gap-1">
-                <div className="relative flex-1">
-                  <div className="absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <Clock size={14} color="#8B949E" />
-                  </div>
-                  <select
-                    value={form.tripTime ? form.tripTime.split(':')[0] : ''}
-                    onChange={e => {
-                      const h = e.target.value;
-                      const m = form.tripTime ? form.tripTime.split(':')[1] || '00' : '00';
-                      setField('tripTime', h ? `${h}:${m}` : '');
-                    }}
-                    className="w-full pl-7 pr-1 py-3 rounded-xl text-sm outline-none text-[#F0F6FC] appearance-none"
-                    style={{ background: '#21262D', border: '1px solid #30363D' }}
-                  >
-                    <option value="">HH</option>
-                    {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => (
-                      <option key={h} value={h}>{h}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="relative flex-1">
-                  <select
-                    value={form.tripTime ? form.tripTime.split(':')[1] || '00' : ''}
-                    onChange={e => {
-                      const h = form.tripTime ? form.tripTime.split(':')[0] : '';
-                      setField('tripTime', h ? `${h}:${e.target.value}` : '');
-                    }}
-                    className="w-full px-2 py-3 rounded-xl text-sm outline-none text-[#F0F6FC] appearance-none"
-                    style={{ background: '#21262D', border: '1px solid #30363D' }}
-                  >
-                    <option value="">MM</option>
-                    {['00','05','10','15','20','25','30','35','40','45','50','55'].map(m => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+              <TimeSelect value={form.tripTime} onChange={v => setField('tripTime', v)} />
             </div>
           </div>
         </section>

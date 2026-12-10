@@ -9,6 +9,7 @@ import {
 import AppShell from '@/components/app/AppShell';
 import AppHeader from '@/components/app/AppHeader';
 import BottomNav from '@/components/app/BottomNav';
+import { DateSelect, TimeSelect } from '@/components/app/SafePickers';
 import LocationAutocomplete, { LocationValue } from '@/components/app/LocationAutocomplete';
 import { useAppState } from '@/lib/app-state';
 import { apiClient } from '@/lib/services/api-client';
@@ -227,22 +228,13 @@ export default function SmartRoutePage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="text-xs font-medium mb-1.5 block" style={{ color: '#8B949E' }}>Travel Date</label>
-                      <div className="relative">
-                        <Calendar size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#8B949E' }} />
-                        <input type="date" value={form.date} onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-                          className="w-full pl-9 pr-2 py-3 rounded-xl text-sm"
-                          style={{ backgroundColor: '#21262D', border: `1px solid ${errors.date ? '#EF4444' : '#30363D'}`, color: '#F0F6FC', outline: 'none', colorScheme: 'dark' }} />
-                      </div>
+                      <DateSelect value={form.date} error={!!errors.date}
+                        onChange={(v) => setForm((f) => ({ ...f, date: v }))} />
                       {errors.date && <p className="text-xs mt-1" style={{ color: '#EF4444' }}>{errors.date}</p>}
                     </div>
                     <div>
                       <label className="text-xs font-medium mb-1.5 block" style={{ color: '#8B949E' }}>Travel Time</label>
-                      <div className="relative">
-                        <Clock size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#8B949E' }} />
-                        <input type="time" value={form.time} onChange={(e) => setForm((f) => ({ ...f, time: e.target.value }))}
-                          className="w-full pl-9 pr-2 py-3 rounded-xl text-sm"
-                          style={{ backgroundColor: '#21262D', border: '1px solid #30363D', color: '#F0F6FC', outline: 'none', colorScheme: 'dark' }} />
-                      </div>
+                      <TimeSelect value={form.time} onChange={(v) => setForm((f) => ({ ...f, time: v }))} />
                     </div>
                   </div>
 

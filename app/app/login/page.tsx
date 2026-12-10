@@ -7,7 +7,7 @@ import { Eye, EyeOff, ArrowLeft, X, CheckCircle } from 'lucide-react';
 import { asset } from '@/lib/basepath';
 import { useAppState } from '@/lib/app-state';
 import { IS_API_MODE } from '@/lib/services';
-import AuthService from '@/lib/services/auth.service';
+import AuthService, { toAppStatus } from '@/lib/services/auth.service';
 import { setTokens } from '@/lib/services/api-client';
 import { demoUsers, vendorFreeTrips, vendorPremiumTrips, availableTripsForDriver, demoNotifications } from '@/lib/demo-users';
 import type { AppUser } from '@/lib/app-types';
@@ -78,7 +78,7 @@ function LoginPage() {
           phone: res.user.phone,
           email: res.user.email ?? '',
           role: res.user.role,
-          status: 'active',
+          status: toAppStatus(res.user.status),
           docStatus: res.user.doc_status ?? 'none',
           docApprovedCount: res.user.doc_approved_count ?? 0,
           docTotalCount: res.user.doc_total_count ?? 0,

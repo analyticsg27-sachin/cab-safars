@@ -10,7 +10,7 @@ import BottomNav from '@/components/app/BottomNav';
 import AppHeader from '@/components/app/AppHeader';
 import TripsService from '@/lib/services/trips.service';
 import type { Trip } from '@/lib/services/trips.service';
-import AuthService from '@/lib/services/auth.service';
+import AuthService, { toAppStatus } from '@/lib/services/auth.service';
 import { IS_API_MODE, isApiMode } from '@/lib/services';
 import AccountStatusBanner, { isFullyActive, LockedFeature } from '@/components/app/AccountStatusBanner';
 
@@ -45,6 +45,7 @@ export default function TripProviderHomePage() {
       dispatch({
         type: 'UPDATE_USER',
         payload: {
+          status: toAppStatus(fresh.status),
           docStatus: fresh.doc_status ?? 'none',
           docApprovedCount: fresh.doc_approved_count ?? 0,
           docTotalCount: fresh.doc_total_count ?? 0,

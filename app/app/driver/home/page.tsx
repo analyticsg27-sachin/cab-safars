@@ -11,7 +11,7 @@ import TripAlertBanner from '@/components/app/TripAlertBanner';
 import AccountStatusBanner, { isFullyActive, LockedFeature } from '@/components/app/AccountStatusBanner';
 import { useTranslation } from '@/lib/useTranslation';
 import TripsService, { type Trip } from '@/lib/services/trips.service';
-import AuthService from '@/lib/services/auth.service';
+import AuthService, { toAppStatus } from '@/lib/services/auth.service';
 import { isApiMode } from '@/lib/services';
 
 export default function DriverHomePage() {
@@ -33,6 +33,7 @@ export default function DriverHomePage() {
       dispatch({
         type: 'UPDATE_USER',
         payload: {
+          status: toAppStatus(fresh.status),
           docStatus: fresh.doc_status ?? 'none',
           docApprovedCount: fresh.doc_approved_count ?? 0,
           docTotalCount: fresh.doc_total_count ?? 0,
