@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Search, CheckCircle, XCircle, AlertCircle, RefreshCw, Car, Ban, FileText, X, ThumbsUp, ThumbsDown, Eye } from "lucide-react";
+import { Search, CheckCircle, XCircle, AlertCircle, RefreshCw, Car, Ban, FileText, X, ThumbsUp, ThumbsDown, Eye, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ interface ApiUser {
   phone: string;
   city: string;
   status: string;
+  doc_status?: string;
   is_premium: boolean;
   vehicle_type?: string;
   profile_image?: string;
@@ -37,6 +38,58 @@ function UserAvatar({ name, src }: { name: string; src?: string }) {
 }
 
 const STATUS_FILTERS = ['all', 'approved', 'rejected', 'suspended'];
+
+function canDirectApprove(u: ApiUser) {
+  return u.doc_status !== 'approved' && u.status !== 'rejected' && u.status !== 'suspended';
+}
+
+function DirectApproveModal({ user, onDone, onClose }: { user: ApiUser; onDone: (msg: string) => void; onClose: () => void }) {
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  async function submit() {
+    setBusy(true); setErr('');
+    try {
+      await AdminService.directApproveUser(user.id, reason.trim());
+      onDone(`${user.name} directly approved — full access granted`);
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : 'Action failed');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-[#1C2128] border border-[#30363D] rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-9 h-9 rounded-xl bg-[#2D6BE4]/10 flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5 text-[#2D6BE4]" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-[#F0F6FC]">Direct Approve</h3>
+            <p className="text-xs text-[#8B949E]">{user.name} — skip document requirement</p>
+          </div>
+        </div>
+        <p className="text-xs text-[#F5A623] px-3 py-2.5 rounded-xl mb-4"
+          style={{ background: 'rgba(245,166,35,0.06)', border: '1px solid rgba(245,166,35,0.2)' }}>
+          Gives full app access without documents. Use only for drivers you trust or verified offline.
+        </p>
+        <textarea value={reason} onChange={e => setReason(e.target.value)} rows={3}
+          placeholder="Reason, e.g. Verified in person"
+          className="w-full rounded-xl px-3 py-2.5 text-sm text-[#F0F6FC] placeholder-[#374151] resize-none outline-none"
+          style={{ background: '#0D1117', border: '1px solid #30363D' }} />
+        {err && <p className="text-xs text-[#EF4444] mt-2">{err}</p>}
+        <div className="flex gap-2 mt-4">
+          <Button variant="primary" size="sm" className="flex-1" onClick={submit} disabled={busy || !reason.trim()}>
+            {busy ? 'Approving…' : 'Direct Approve'}
+          </Button>
+          <Button variant="secondary" size="sm" className="flex-1" onClick={onClose} disabled={busy}>Cancel</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function DocModal({ user, onClose }: { user: ApiUser; onClose: () => void }) {
   const [docs, setDocs] = useState<UserDocument[]>([]);
@@ -171,6 +224,7 @@ export default function DriversPage() {
   const [total, setTotal] = useState(0);
   const [toast, setToast] = useState('');
   const [docsUser, setDocsUser] = useState<ApiUser | null>(null);
+  const [directUser, setDirectUser] = useState<ApiUser | null>(null);
 
   function showToast(msg: string) { setToast(msg); setTimeout(() => setToast(''), 3000); }
 
@@ -213,6 +267,10 @@ export default function DriversPage() {
         <div className="fixed top-4 right-4 z-50 px-4 py-2.5 rounded-xl text-sm font-medium text-[#0D1117] bg-[#22C55E] shadow-lg">{toast}</div>
       )}
       {docsUser && <DocModal user={docsUser} onClose={() => setDocsUser(null)} />}
+      {directUser && (
+        <DirectApproveModal user={directUser} onClose={() => setDirectUser(null)}
+          onDone={(msg) => { setDirectUser(null); showToast(msg); fetchDrivers(); }} />
+      )}
 
       <div className="flex items-start justify-between">
         <div>
@@ -283,6 +341,11 @@ export default function DriversPage() {
                   <Button variant="secondary" size="xs" onClick={() => setDocsUser(d)}>
                     <FileText className="w-3 h-3" /> Docs
                   </Button>
+                  {canDirectApprove(d) && (
+                    <Button variant="secondary" size="xs" onClick={() => setDirectUser(d)}>
+                      <ShieldCheck className="w-3 h-3 text-[#2D6BE4]" /> Direct Approve
+                    </Button>
+                  )}
                   {d.status === 'approved' && (
                     <Button variant="secondary" size="xs" onClick={() => handleAction(d.id, 'suspend')}>
                       <Ban className="w-3 h-3" /> Suspend
@@ -341,6 +404,11 @@ export default function DriversPage() {
                         <Button variant="secondary" size="xs" onClick={() => setDocsUser(d)} title="View Documents">
                           <FileText className="w-3 h-3" />
                         </Button>
+                        {canDirectApprove(d) && (
+                          <Button variant="secondary" size="xs" onClick={() => setDirectUser(d)} title="Approve without documents">
+                            <ShieldCheck className="w-3 h-3 text-[#2D6BE4]" /> Direct Approve
+                          </Button>
+                        )}
                         {d.status === 'pending' && (
                           <>
                             <Button variant="success" size="xs" onClick={() => handleAction(d.id, 'approve')}><CheckCircle className="w-3 h-3" /> Approve</Button>
