@@ -22,10 +22,11 @@ export interface AuthUser {
   created_at: string;
 }
 
-export function toAppStatus(s: AuthUser['status'] | 'active'): 'pending' | 'active' | 'rejected' {
-  if (s === 'approved' || s === 'active') return 'active';
+export function toAppStatus(s: AuthUser['status'] | 'active' | '' | null | undefined): 'pending' | 'active' | 'rejected' {
+  if (s === 'rejected' || s === 'suspended') return 'rejected';
   if (s === 'pending') return 'pending';
-  return 'rejected';
+  // Legacy rows can hold an empty/unknown status; the server already blocks rejected/suspended at login
+  return 'active';
 }
 
 export interface LoginResponse {
