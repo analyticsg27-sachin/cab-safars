@@ -12,7 +12,7 @@ const sections = [
 • Drivers find nearby and on-route trips and contact the provider directly.
 • Premium Monthly (₹199 / 30 days) unlocks contact details, Smart Route matching and priority listing.` },
   { title: "Contact", content: `Email: cabsaffars@gmail.com
-Phone / WhatsApp: +91 95746 16765` },
+Phone / WhatsApp: +91 95746 16765, +91 78200 74874` },
 ];
 
 export default function AboutPage() {
