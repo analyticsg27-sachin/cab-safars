@@ -15,6 +15,7 @@ const companyLinks = [
   { label: "Contact", href: "/contact" },
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
+  { label: "Refund & Cancellation", href: "/refund" },
 ];
 
 const socialLinks = [
