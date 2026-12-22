@@ -42,12 +42,6 @@ const DRIVER_FEATURES = [
   '24/7 support priority',
 ];
 
-const DEMO_PAYMENT_HISTORY = [
-  { date: 'Jun 20, 2026', amount: '₹199.00', txnId: 'CS74628193', status: 'PAID' },
-  { date: 'May 20, 2026', amount: '₹199.00', txnId: 'CS61837462', status: 'PAID' },
-  { date: 'Apr 20, 2026', amount: '₹199.00', txnId: 'CS50293847', status: 'PAID' },
-];
-
 function addDays(days: number) {
   const d = new Date();
   d.setDate(d.getDate() + days);
@@ -188,6 +182,17 @@ export default function SubscriptionPage() {
   const [paymentState, setPaymentState] = useState<PaymentState>('idle');
   // Inside the Android app (WebView) UPI apps can't open, so we pay via a Razorpay link in the phone's browser
   const linkOpened = useRef(false);
+  const [history, setHistory] = useState<{ id: string; started_at: string; price_inr: number; status: string }[]>([]);
+
+  useEffect(() => {
+    if (!currentUser?.isPremium) return;
+    apiClient.get<any>('/subscriptions/history')
+      .then(res => {
+        const d = res.data;
+        setHistory(Array.isArray(d) ? d : (d?.items ?? d?.data ?? []));
+      })
+      .catch(() => {});
+  }, [currentUser?.isPremium]);
 
   useEffect(() => {
     async function checkAfterLink() {
@@ -481,9 +486,10 @@ export default function SubscriptionPage() {
               })()}
               <div className="flex justify-between items-center py-2.5">
                 <span className="text-sm" style={{ color: '#8B949E' }}>{t('auto_renew')}</span>
-                <div className="w-11 h-6 rounded-full relative" style={{ backgroundColor: '#22C55E' }}>
-                  <div className="absolute w-5 h-5 rounded-full top-0.5 right-0.5" style={{ backgroundColor: '#fff' }} />
-                </div>
+                <span className="text-sm font-medium text-right" style={{ color: '#F0F6FC' }}>
+                  Off
+                  <span className="block text-xs font-normal" style={{ color: '#8B949E' }}>One-time payment, renew manually</span>
+                </span>
               </div>
             </div>
 
@@ -495,23 +501,28 @@ export default function SubscriptionPage() {
               <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: '#8B949E' }}>
                 {t('payment_history')}
               </p>
-              {DEMO_PAYMENT_HISTORY.map((p, i) => (
+              {history.length === 0 && (
+                <p className="text-sm py-2" style={{ color: '#8B949E' }}>No payments yet.</p>
+              )}
+              {history.map((p, i) => (
                 <div
-                  key={p.txnId}
+                  key={p.id}
                   className="flex items-center justify-between py-3"
-                  style={{ borderBottom: i < DEMO_PAYMENT_HISTORY.length - 1 ? '1px solid #30363D' : 'none' }}
+                  style={{ borderBottom: i < history.length - 1 ? '1px solid #30363D' : 'none' }}
                 >
                   <div>
-                    <p className="text-sm font-medium" style={{ color: '#F0F6FC' }}>{p.date}</p>
-                    <p className="text-xs font-mono" style={{ color: '#8B949E' }}>{p.txnId}</p>
+                    <p className="text-sm font-medium" style={{ color: '#F0F6FC' }}>
+                      {new Date(p.started_at.replace(' ', 'T')).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </p>
+                    <p className="text-xs" style={{ color: '#8B949E' }}>Premium Monthly</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold" style={{ color: '#F0F6FC' }}>{p.amount}</span>
+                    <span className="text-sm font-semibold" style={{ color: '#F0F6FC' }}>₹{Number(p.price_inr).toFixed(2)}</span>
                     <span
                       className="text-xs font-bold px-2 py-0.5 rounded-full"
                       style={{ backgroundColor: 'rgba(34,197,94,0.12)', color: '#22C55E' }}
                     >
-                      {p.status}
+                      PAID
                     </span>
                   </div>
                 </div>
