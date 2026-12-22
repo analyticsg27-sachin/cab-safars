@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Crown, Lock, Check, X, ChevronRight, Calendar, Shield } from 'lucide-react';
 import AppShell from '@/components/app/AppShell';
@@ -186,6 +186,28 @@ export default function SubscriptionPage() {
 
   const { t } = useTranslation();
   const [paymentState, setPaymentState] = useState<PaymentState>('idle');
+  // Inside the Android app (WebView) UPI apps can't open, so we pay via a Razorpay link in the phone's browser
+  const linkOpened = useRef(false);
+
+  useEffect(() => {
+    async function checkAfterLink() {
+      if (!linkOpened.current || document.visibilityState !== 'visible') return;
+      try {
+        const res = await apiClient.get<{ is_premium: boolean; premium_expires_at: string | null }>('/subscriptions/status');
+        if (res.data?.is_premium) {
+          linkOpened.current = false;
+          dispatch({ type: 'UPGRADE_PREMIUM', payload: { premiumExpiry: res.data.premium_expires_at ?? '' } });
+          setPaymentState('success');
+        }
+      } catch { /* ignore, user can retry */ }
+    }
+    document.addEventListener('visibilitychange', checkAfterLink);
+    window.addEventListener('focus', checkAfterLink);
+    return () => {
+      document.removeEventListener('visibilitychange', checkAfterLink);
+      window.removeEventListener('focus', checkAfterLink);
+    };
+  }, [dispatch]);
 
   if (currentUser && !isFullyActive(currentUser)) {
     return (
@@ -202,6 +224,18 @@ export default function SubscriptionPage() {
 
   async function handleSubscribe() {
     setPaymentState('processing');
+    const inAndroidApp = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent) && /\bwv\b/.test(navigator.userAgent);
+    if (inAndroidApp) {
+      try {
+        const res = await apiClient.post<{ url: string; link_id: string }>('/payments/link', { plan_id: PREMIUM_PLAN_ID });
+        linkOpened.current = true;
+        setPaymentState('idle');
+        window.location.href = res.data!.url; // the app opens non-site links in the phone's browser
+      } catch {
+        setPaymentState('failed');
+      }
+      return;
+    }
     try {
       // 1. Create Razorpay order from backend
       const res = await apiClient.post<{
